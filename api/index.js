@@ -68,6 +68,11 @@ const init = () => ready || (ready = (async () => {
   }
   if (!(await one('SELECT 1 AS x FROM bottles'))) await db.batch(require('../bottles.json').map(b => ({ sql: 'INSERT OR IGNORE INTO bottles(name,size,shape,descr,image,sort) VALUES(?,?,?,?,?,?)', args: [b.name, b.size, b.shape, b.descr, b.image || null, b.sort || 0] })), 'write');
   if (!(await one('SELECT 1 AS x FROM musk'))) await db.batch(require('../musk.json').map(b => ({ sql: 'INSERT OR IGNORE INTO musk(name,kind,descr,sizes,image,sort) VALUES(?,?,?,?,?,?)', args: [b.name, b.kind, b.descr, JSON.stringify(b.sizes), b.image || null, b.sort || 0] })), 'write');
+  if (!(await one("SELECT 1 AS x FROM settings WHERE k='seed_lotion'"))) {
+    const b = require('../musk.json').find(x => x.kind === 'lotion');
+    if (b) await run('INSERT OR IGNORE INTO musk(name,kind,descr,sizes,image,sort) VALUES(?,?,?,?,?,?)', [b.name, b.kind, b.descr, JSON.stringify(b.sizes), b.image || null, b.sort || 0]);
+    await run("INSERT OR REPLACE INTO settings(k,v) VALUES('seed_lotion','1')");
+  }
   await run('DELETE FROM attempts WHERE t<?', [Date.now() - 6e5]);
 })().catch(e => { ready = null; throw e; }));
 
@@ -137,7 +142,9 @@ on('POST', '/api/order', 0, async (req, res, b) => {
       const m = await one('SELECT * FROM musk WHERE id=? AND active=1', [+it.musk]); let sz = {}; try { sz = JSON.parse((m && m.sizes) || '{}'); } catch (e) { /* ignore */ }
       const g = String(+it.size | 0), pr = +sz[g];
       if (!m || !(pr > 0)) return J(res, 400, { error: 'منتج مش متاح: ' + (m ? m.name : '') });
-      items.push({ name: m.name + ' — ' + g + ' جرام', size: 0, q: n, price: pr }); sub += pr * n; continue;
+      let nm = m.name + ' — ' + g + ' جرام';
+      if (m.kind === 'lotion') { const sc = await one("SELECT name FROM products WHERE id=? AND active=1 AND cat='perfume'", [+it.scent]); if (!sc) return J(res, 400, { error: 'اختار ريحة اللوشن' }); nm += ' — ريحة: ' + sc.name; }
+      items.push({ name: nm, size: 0, q: n, price: pr }); sub += pr * n; continue;
     }
     if (it.mix) {
       const g = id => one("SELECT * FROM products WHERE id=? AND active=1 AND cat='perfume'", [+id]), A = await g(it.mix.a), B = await g(it.mix.b), r = [30, 50, 70].includes(+it.mix.r) ? +it.mix.r : 50;
@@ -361,7 +368,7 @@ module.exports = async (req, res) => {
 };
 
 // ---------- المسك والأزايز الصغيرة ----------
-const MG = [2, 3, 6, 8, 12], mskSizes = r => { try { return JSON.parse(r || '{}'); } catch (e) { return {}; } };
+const MG = [2, 3, 6, 8, 12, 60], mskSizes = r => { try { return JSON.parse(r || '{}'); } catch (e) { return {}; } };
 on('GET', '/api/musk', 0, async (req, res) => J(res, 200, (await q('SELECT id,name,kind,descr,sizes,image IS NOT NULL AS img FROM musk WHERE active=1 ORDER BY sort,id')).map(r => ({ ...r, sizes: mskSizes(r.sizes) }))));
 on('GET', '/mimg/(\\d+)', 0, async (req, res, b, m) => {
   const r = await one('SELECT image FROM musk WHERE id=?', [+m[1]]);
@@ -373,7 +380,7 @@ on('GET', '/api/admin/musk', 1, async (req, res) => J(res, 200, (await q('SELECT
 on('POST', '/api/admin/musk', 1, async (req, res, b) => {
   const name = String(b.name || '').trim().slice(0, 80); if (!name) return J(res, 400, { error: 'اكتب اسم المنتج' });
   const sizes = {}; for (const g of MG) { const v = b.sizes && b.sizes[g]; if (v !== '' && v != null && +v >= 0) sizes[g] = +v | 0; }
-  const f = [name, b.kind === 'ornate' ? 'ornate' : 'roll', String(b.descr || '').trim().slice(0, 400), JSON.stringify(sizes), +b.sort | 0, b.active ? 1 : 0];
+  const f = [name, ['ornate', 'lotion'].includes(b.kind) ? b.kind : 'roll', String(b.descr || '').trim().slice(0, 400), JSON.stringify(sizes), +b.sort | 0, b.active ? 1 : 0];
   const img = typeof b.image === 'string' && b.image.length < 7e5 && /^data:image\/(jpeg|png|webp);base64,/.test(b.image) ? b.image : null;
   try {
     if (b.id) { await run('UPDATE musk SET name=?,kind=?,descr=?,sizes=?,sort=?,active=? WHERE id=?', [...f, +b.id]); if (img) await run('UPDATE musk SET image=? WHERE id=?', [img, +b.id]); }

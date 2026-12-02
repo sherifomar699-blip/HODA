@@ -7,7 +7,7 @@
 <div id="sp"></div>
 <div id="splash"><div class="sp"><img id="spl" src="logo.png" alt="MA Professional Perfume" onerror="this.style.display='none';document.getElementById('splt').style.display='block'"><b id="splt">MA</b></div><p>أهلًا بيك في MA Professional Perfume</p><i class="bar2"></i><span id="pc">0%</span></div><div id="toast"></div>
 <header><div class="wrap bar"><a href="#home" class="logo"><img src="logo-mark.png" alt="" onerror="this.remove()"><span class="bn"><b>MA</b><small>Professional Perfume</small></span></a>
-<nav class="m"><a href="#home">الرئيسية</a><a href="#perfumes">العطور</a><a href="#musk">المسك</a><a href="#bottles">الزجاجات</a><a href="#policy">الاستبدال والاسترجاع</a><a href="#contact">تواصل معنا</a></nav>
+<nav class="m"><a href="#home">الرئيسية</a><a href="#perfumes">العطور</a><a href="#musk">المسك</a><a href="#lotion">اللوشن</a><a href="#bottles">الزجاجات</a><a href="#policy">الاستبدال والاسترجاع</a><a href="#contact">تواصل معنا</a></nav>
 <div class="row"><button id="bt">تتبع طلبك</button><button id="ba">تسجيل الدخول</button></div></div></header>
 <section class="hero" id="home"><canvas id="fx"></canvas><i class="orb o1"></i><i class="orb o2"></i><div class="wrap hg"><div class="ht"><span class="chip">عطور بأحجام تناسبك</span><h1><span class="w" style="--i:0">ليس</span> <span class="w" style="--i:1">مجرد</span> <span class="w" style="--i:2">بيرفيوم،</span> <span class="w" style="--i:3">فهو</span> <span class="w" style="--i:4">صُنع</span> <span class="w" style="--i:5">خصيصًا</span> <em class="w" style="--i:6">لأجلك</em></h1><p>اختار من عطور الديزاينر والنيش بأحجام 10 و30 و50 و100 مل، أو ركّب ميكسك بنفسك.</p><div class="row"><a class="btn gold" href="#perfumes">تصفّح العطور</a><button id="bm2">ركّب ميكسك</button></div>
 <div class="stats"><div><b id="n1">0</b><span>عطر</span></div><div><b>4</b><span>أحجام</span></div><div><b>3</b><span>طرق دفع</span></div></div></div>
@@ -26,6 +26,8 @@
 <div class="grid" id="g-perfume"></div></section>
 <section id="musk" class="s"><h2 class="rv">المسك والزيوت العطرية</h2><p class="mut">زيوت عطرية مركّزة في بلي صغير أو إزازة مزخرفة. اختار الحجم بالجرام وأضف للسلة.</p>
 <div class="grid" id="g-musk"></div></section>
+<section id="lotion" class="s"><h2 class="rv">لوشن الجسم</h2><p class="mut">لوشن 60 جرام بنعطّره بأي ريحة من عطور الموقع. اختار الريحة اللي تعجبك وأضف للسلة.</p>
+<div class="grid" id="g-lotion"></div></section>
 <section id="bottles" class="s"><h2 class="rv">الزجاجات المتاحة</h2><p class="mut">كل حجم من أحجام العطور ليه زجاجته المناسبة. اتعرّف على الأشكال قبل ما تطلب.</p>
 <div class="vb rv"><img src="bottles/all.jpg" alt="زجاجات MA Professional Perfume" loading="lazy"><div class="vc">كل مقاس وليه زجاجته</div></div>
 <div class="grid" id="g-bottle"></div></section>
@@ -91,7 +93,18 @@ async function bottles(){let B=[];try{B=await api('/api/bottles')}catch(e){}
   bd.append(el('h3','',b.name),el('span','mut',b.shape||''),el('p','mut',b.descr||''));
   const a=el('a','btn','شوف عطور الحجم ده');a.href='#perfumes';bd.appendChild(a);
   c.style.setProperty('--d',(i%4)*70+'ms');c.append(ph,bd);g.appendChild(c)});rv()}
+function lotion(L){const g=$('g-lotion');g.innerHTML='';if(!L.length){$('lotion').hidden=true;return}
+ const sc=P.filter(x=>x&&x.cat=='perfume'&&x.name).map(x=>({id:x.id,name:x.name})).filter((x,i,a)=>a.findIndex(y=>y.name==x.name)==i).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ L.forEach((m,i)=>{const c=el('div','card rv'),ph=el('div','ph','🧴'),bd=el('div','bd'),pr=el('b'),add=el('button','gold','أضف للسلة'),sel=el('select'),gs=Object.keys(m.sizes).map(Number)[0],v=m.sizes[gs];
+  if(m.img){ph.textContent='';ph.style.backgroundImage='url(/mimg/'+m.id+')'}
+  sel.setAttribute('aria-label','اختار الريحة');sel.append(new Option('— اختار الريحة —',''));sc.forEach(x=>sel.append(new Option(x.name,x.id)));
+  pr.textContent=v>0?v+' ج.م':'السعر قريبًا';
+  const upd=()=>{add.disabled=!(v>0&&sel.value)};sel.onchange=upd;upd();
+  add.onclick=()=>{if(!sel.value)return;const n=sel.options[sel.selectedIndex].text;addCart({key:'l'+m.id+'-'+sel.value,musk:m.id,g:gs,scent:+sel.value,name:m.name+' — '+gs+' جرام ('+n+')',size:0,price:v})};
+  bd.append(el('h3','',m.name),el('span','mut',gs+' جرام'));if(m.descr)bd.append(el('p','mut',m.descr));
+  bd.append(sel,pr,add);c.style.setProperty('--d',(i%4)*70+'ms');c.append(ph,bd);g.appendChild(c)});rv()}
 async function musk(){let M=[];try{M=await api('/api/musk')}catch(e){}
+ const L=M.filter(x=>x.kind=='lotion');M=M.filter(x=>x.kind!='lotion');lotion(L);
  const g=$('g-musk');g.innerHTML='';if(!M.length){$('musk').hidden=true;return}
  M.forEach((m,i)=>{const c=el('div','card rv'),ph=el('div','ph','🫙'),bd=el('div','bd'),sz=el('div','sz'),pr=el('b'),add=el('button','gold','أضف للسلة');
   if(m.img){ph.textContent='';ph.style.backgroundImage='url(/mimg/'+m.id+')'}
@@ -133,7 +146,7 @@ function draw(){$('cc').textContent=cart.reduce((a,i)=>a+i.q,0);const l=$('cl');
 async function refresh(){try{const j=await api('/api/me');me=j.user;if(me)me.orders=j.orders}catch(e){me=null}$('ba').textContent=me?'حسابي':'تسجيل الدخول'}
 $('bc').onclick=()=>{draw();$('cd').hidden=true;$('cl').hidden=false;$('ct').hidden=false;$('bn').hidden=!me||me.role=='admin';if(me&&me.role!='admin'){$('pm').textContent='(متاح '+me.points+')';cf.name.value=cf.name.value||me.name;cf.phone.value=cf.phone.value||me.phone}payNote();$('msg').textContent='';dc.showModal()};
 cf.onsubmit=async e=>{e.preventDefault();$('msg').textContent='...';
- try{const j=await api('/api/order',{items:cart.map(i=>i.mix?{mix:i.mix,size:i.size,q:i.q}:i.musk?{musk:i.musk,size:i.g,q:i.q}:{id:i.id,size:i.size,q:i.q}),name:cf.name.value,phone:cf.phone.value,wa:cf.wa.value,gov:cf.gov.value,addr:cf.addr.value,notes:cf.notes.value,pay:cf.pay.value,points:+cf.points.value||0,code:cf.code.value});
+ try{const j=await api('/api/order',{items:cart.map(i=>i.mix?{mix:i.mix,size:i.size,q:i.q}:i.musk?{musk:i.musk,size:i.g,scent:i.scent,q:i.q}:{id:i.id,size:i.size,q:i.q}),name:cf.name.value,phone:cf.phone.value,wa:cf.wa.value,gov:cf.gov.value,addr:cf.addr.value,notes:cf.notes.value,pay:cf.pay.value,points:+cf.points.value||0,code:cf.code.value});
   const lines=cart.map(i=>'- '+nm(i)+' × '+i.q);last=j.code;
   cart=[];draw();cf.hidden=true;$('cl').hidden=true;$('ct').hidden=true;$('cd').hidden=false;$('cn').textContent=j.code;$('co').textContent='الإجمالي بعد الخصم: '+j.total+' ج.م (غير شامل الشحن). هنتواصل معاك لتأكيد الطلب.';
   const w=wa('طلب جديد رقم '+j.code+'\n'+lines.join('\n')+'\nالإجمالي: '+j.total+' ج.م');if(w){$('cwa').href=w;$('cwa').hidden=false}refresh()}

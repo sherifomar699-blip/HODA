@@ -121,9 +121,9 @@ async function settings(){
  tb.onclick=async()=>{m.textContent='...';try{const r=await api('/api/admin/notify-test',{});m.textContent=r.sent?'اتبعتت رسالة تجربة، شوف الواتساب.':'ما اتبعتتش: '+r.info}catch(x){m.textContent=x.message}};
  v.append(m,f,nf)}
 async function musk(){
- const v=$('v'),m=msgEl(),MG=[2,3,6,8,12];let ms=await api('/api/admin/musk'),eid=0,img='';
+ const v=$('v'),m=msgEl(),MG=[2,3,6,8,12,60];let ms=await api('/api/admin/musk'),eid=0,img='';
  const f=el('form','panel'),t=el('h3','','إضافة منتج مسك جديد'),pv=el('img','pvi'),fl=el('input'),actf=el('input'),kind=el('select');
- kind.name='kind';kind.append(new Option('بلي رول أون (أزايز عادية)','roll'),new Option('إزازة مزخرفة','ornate'));
+ kind.name='kind';kind.append(new Option('بلي رول أون (أزايز عادية)','roll'),new Option('إزازة مزخرفة','ornate'),new Option('لوشن (بيتعطّر بأي ريحة)','lotion'));
  pv.hidden=true;fl.type='file';fl.accept='image/*';actf.type='checkbox';actf.checked=true;actf.style.width='auto';
  const ok=el('button','gold','حفظ'),cn=el('button','','إلغاء');ok.type='submit';cn.type='button';cn.hidden=true;
  f.append(t,fld('اسم المنتج','name'),el('label','','النوع'),kind,fld('الوصف','descr'));
@@ -136,7 +136,7 @@ async function musk(){
   const ed=el('button','','تعديل'),del=el('button','bad','حذف'),acts=el('div','row');
   ed.onclick=()=>{eid=b.id;const g=n=>f.elements[n];g('name').value=b.name;g('kind').value=b.kind||'roll';g('descr').value=b.descr||'';MG.forEach(x=>{g('g'+x).value=b.sizes[x]!=null?b.sizes[x]:''});g('sort').value=b.sort||0;actf.checked=!!b.active;img='';if(b.img){pv.src='/mimg/'+b.id+'?t='+Date.now();pv.hidden=false}else pv.hidden=true;t.textContent='تعديل: '+b.name;cn.hidden=false;f.scrollIntoView({behavior:'smooth'})};
   arm(del,'تأكيد الحذف',async()=>{await api('/api/admin/musk-del',{id:b.id});ms=ms.filter(x=>x.id!=b.id);draw()});
-  acts.append(ed,del);return [th,b.name+'\n'+(b.kind=='ornate'?'إزازة مزخرفة':'بلي رول أون'),Object.keys(b.sizes).map(k=>k+' جم: '+(b.sizes[k]>0?b.sizes[k]+' ج.م':'قريبًا')).join('\n')||'—',b.active?'نعم':'مخفي',acts]})));list.querySelectorAll('td').forEach(d=>d.style.whiteSpace='pre-line')};
+  acts.append(ed,del);return [th,b.name+'\n'+({ornate:'إزازة مزخرفة',lotion:'لوشن'}[b.kind]||'بلي رول أون'),Object.keys(b.sizes).map(k=>k+' جم: '+(b.sizes[k]>0?b.sizes[k]+' ج.م':'قريبًا')).join('\n')||'—',b.active?'نعم':'مخفي',acts]})));list.querySelectorAll('td').forEach(d=>d.style.whiteSpace='pre-line')};
  f.onsubmit=async e=>{e.preventDefault();const g=n=>f.elements[n].value,sizes={};MG.forEach(x=>{sizes[x]=g('g'+x)});try{await api('/api/admin/musk',{id:eid,name:g('name'),kind:g('kind'),descr:g('descr'),sizes,sort:g('sort'),active:actf.checked,image:img});m.textContent='تم الحفظ. بيظهر في الموقع فورًا.';reset();ms=await api('/api/admin/musk');draw()}catch(x){m.textContent=x.message}};
  v.append(m,f,list);draw()}
 async function bottles(){

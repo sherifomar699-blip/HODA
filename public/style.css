@@ -196,3 +196,11 @@ header.sc .bar{height:auto;min-height:52px}
 .cc b{display:block;direction:ltr;unicode-bidi:isolate;font:italic 600 18px 'Playfair Display',Georgia,serif;color:var(--gold);line-height:1.5}
 .cc span{display:block;direction:ltr;font-size:12px;color:var(--mut);letter-spacing:.6px}
 @media(max-width:700px){.cred{gap:8px}.cc{min-width:0;flex:1 1 0;padding:8px 8px}.cc b{font-size:14px}.cc span,.cc small{font-size:11px}}
+
+.srch{position:relative;margin:18px 0 4px}
+.srch input[type=search]{margin:0;padding:14px 46px;font-size:16px;border-radius:999px;-webkit-appearance:none;appearance:none}
+.srch input[type=search]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #d4a24c33}
+.srch input::-webkit-search-cancel-button{display:none}
+.srch .si{position:absolute;inset-inline-start:16px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.7}
+.srch #qx{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;line-height:1}
+#qn{margin:6px 4px 0}

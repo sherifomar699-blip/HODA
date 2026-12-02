@@ -4,6 +4,7 @@
     { "source": "/api/(.*)", "destination": "/api/index.js?r=/api/$1" },
     { "source": "/img/(.*)", "destination": "/api/index.js?r=/img/$1" },
     { "source": "/bimg/(.*)", "destination": "/api/index.js?r=/bimg/$1" },
+    { "source": "/mimg/(.*)", "destination": "/api/index.js?r=/mimg/$1" },
     { "source": "/admin", "destination": "/admin.html" }
   ]
 }

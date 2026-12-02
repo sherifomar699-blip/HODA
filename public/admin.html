@@ -17,7 +17,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const fld=(lbl,n,type='text',extra={})=>{const l=el('label','',lbl),i=el('input');i.name=n;i.type=type;Object.assign(i,extra);l.appendChild(i);return l};
 const table=(h,rows)=>{const w=el('div','scroll'),t=el('table'),tr=el('tr');h.forEach(x=>tr.appendChild(el('th','',x)));t.appendChild(tr);
  rows.forEach(r=>{const q=el('tr');r.forEach(c=>{const d=el('td');c instanceof Node?d.appendChild(c):d.textContent=c;q.appendChild(d)});t.appendChild(q)});w.appendChild(t);return w};
-const TABS={orders,stats,customers,bonus,products,bottles,settings,account};const NAMES={orders:'الطلبات',stats:'جرد المبيعات',customers:'العملاء',bonus:'البونص والأكواد',products:'المنتجات والأسعار',bottles:'الزجاجات',settings:'إعدادات الموقع',account:'حسابي'};
+const TABS={orders,stats,customers,bonus,products,musk,bottles,settings,account};const NAMES={orders:'الطلبات',stats:'جرد المبيعات',customers:'العملاء',bonus:'البونص والأكواد',products:'المنتجات والأسعار',musk:'المسك والأزايز الصغيرة',bottles:'الزجاجات',settings:'إعدادات الموقع',account:'حسابي'};
 function show(k){document.querySelectorAll('#tb button').forEach(b=>b.className=b.dataset.k==k?'on':'');$('v').innerHTML='';TABS[k]().catch(e=>$('v').textContent=e.message)}
 async function boot(){try{const j=await api('/api/me');if(!j.user||j.user.role!='admin')throw 0;$('lg').hidden=true;$('app').hidden=false;
  const tb=$('tb');tb.innerHTML='';Object.keys(NAMES).forEach(k=>{const b=el('button','',NAMES[k]);b.dataset.k=k;b.onclick=()=>show(k);tb.appendChild(b)});show('orders')}catch(e){location.replace('index.html#admin')}}
@@ -120,6 +120,25 @@ async function settings(){
  nf.onsubmit=async e=>{e.preventDefault();const g=n=>nf.elements[n].value;try{await api('/api/admin/settings',{wa:f.elements.wa.value,phone:f.elements.phone.value,wallet:f.elements.wallet.value,insta:f.elements.insta.value,notify_phone:g('nphone'),wa_phone_id:g('pid'),wa_token:g('tok'),wa_template:g('tpl'),wa_lang:g('lang'),notify_key:g('ckey')});nf.elements.tok.value='';nf.elements.ckey.value='';const c=await api('/api/admin/settings');st.textContent=stx(c);m.textContent='اتحفظت.'}catch(x){m.textContent=x.message}};
  tb.onclick=async()=>{m.textContent='...';try{const r=await api('/api/admin/notify-test',{});m.textContent=r.sent?'اتبعتت رسالة تجربة، شوف الواتساب.':'ما اتبعتتش: '+r.info}catch(x){m.textContent=x.message}};
  v.append(m,f,nf)}
+async function musk(){
+ const v=$('v'),m=msgEl(),MG=[2,3,6,8,12];let ms=await api('/api/admin/musk'),eid=0,img='';
+ const f=el('form','panel'),t=el('h3','','إضافة منتج مسك جديد'),pv=el('img','pvi'),fl=el('input'),actf=el('input'),kind=el('select');
+ kind.name='kind';kind.append(new Option('بلي رول أون (أزايز عادية)','roll'),new Option('إزازة مزخرفة','ornate'));
+ pv.hidden=true;fl.type='file';fl.accept='image/*';actf.type='checkbox';actf.checked=true;actf.style.width='auto';
+ const ok=el('button','gold','حفظ'),cn=el('button','','إلغاء');ok.type='submit';cn.type='button';cn.hidden=true;
+ f.append(t,fld('اسم المنتج','name'),el('label','','النوع'),kind,fld('الوصف','descr'));
+ MG.forEach(g=>f.append(fld('سعر حجم '+g+' جرام (سيبه فاضي لو الحجم ده مش متاح، أو 0 لو السعر قريبًا)','g'+g,'number')));
+ f.append(fld('الترتيب (رقم صغير يظهر الأول)','sort','number'),el('label','','صورة المنتج'),fl,pv,el('label','','ظاهر في الموقع'),actf,ok,cn);
+ const reset=()=>{eid=0;img='';f.reset();t.textContent='إضافة منتج مسك جديد';cn.hidden=true;pv.hidden=true;actf.checked=true};cn.onclick=reset;
+ fl.onchange=async()=>{if(!fl.files[0])return;img=await shrink(fl.files[0],800);pv.src=img;pv.hidden=false};
+ const list=el('div'),draw=()=>{list.innerHTML='';list.appendChild(table(['صورة','المنتج','الأحجام والأسعار','ظاهر','إجراءات'],ms.map(b=>{
+  const th=el('div','th');if(b.img){const i=el('img');i.src='/mimg/'+b.id+'?t='+Date.now();th.appendChild(i)}else th.textContent='📷';
+  const ed=el('button','','تعديل'),del=el('button','bad','حذف'),acts=el('div','row');
+  ed.onclick=()=>{eid=b.id;const g=n=>f.elements[n];g('name').value=b.name;g('kind').value=b.kind||'roll';g('descr').value=b.descr||'';MG.forEach(x=>{g('g'+x).value=b.sizes[x]!=null?b.sizes[x]:''});g('sort').value=b.sort||0;actf.checked=!!b.active;img='';if(b.img){pv.src='/mimg/'+b.id+'?t='+Date.now();pv.hidden=false}else pv.hidden=true;t.textContent='تعديل: '+b.name;cn.hidden=false;f.scrollIntoView({behavior:'smooth'})};
+  arm(del,'تأكيد الحذف',async()=>{await api('/api/admin/musk-del',{id:b.id});ms=ms.filter(x=>x.id!=b.id);draw()});
+  acts.append(ed,del);return [th,b.name+'\n'+(b.kind=='ornate'?'إزازة مزخرفة':'بلي رول أون'),Object.keys(b.sizes).map(k=>k+' جم: '+(b.sizes[k]>0?b.sizes[k]+' ج.م':'قريبًا')).join('\n')||'—',b.active?'نعم':'مخفي',acts]})));list.querySelectorAll('td').forEach(d=>d.style.whiteSpace='pre-line')};
+ f.onsubmit=async e=>{e.preventDefault();const g=n=>f.elements[n].value,sizes={};MG.forEach(x=>{sizes[x]=g('g'+x)});try{await api('/api/admin/musk',{id:eid,name:g('name'),kind:g('kind'),descr:g('descr'),sizes,sort:g('sort'),active:actf.checked,image:img});m.textContent='تم الحفظ. بيظهر في الموقع فورًا.';reset();ms=await api('/api/admin/musk');draw()}catch(x){m.textContent=x.message}};
+ v.append(m,f,list);draw()}
 async function bottles(){
  const v=$('v'),m=msgEl();let bs=await api('/api/admin/bottles'),eid=0,img='';
  const f=el('form','panel'),t=el('h3','','إضافة زجاجة جديدة'),pv=el('img','pvi'),fl=el('input'),actf=el('input');

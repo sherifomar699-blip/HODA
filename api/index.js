@@ -20,7 +20,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS plog(id INTEGER PRIMARY KEY,user_id INTEGER,delta INTEGER,note TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP)',
   'CREATE TABLE IF NOT EXISTS attempts(k TEXT,t INTEGER)',
   'CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT)',
-  'CREATE TABLE IF NOT EXISTS bottles(id INTEGER PRIMARY KEY,name TEXT UNIQUE,size TEXT,shape TEXT,descr TEXT,image TEXT,sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)'
+  'CREATE TABLE IF NOT EXISTS bottles(id INTEGER PRIMARY KEY,name TEXT UNIQUE,size TEXT,shape TEXT,descr TEXT,image TEXT,sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)',
+  'CREATE TABLE IF NOT EXISTS musk(id INTEGER PRIMARY KEY,name TEXT UNIQUE,kind TEXT,descr TEXT,sizes TEXT,image TEXT,sort INTEGER DEFAULT 0,active INTEGER DEFAULT 1)'
 ];
 const VERSION = '2026-11-22-dedupe-v2';
 const dedupe = async () => {
@@ -66,6 +67,7 @@ const init = () => ready || (ready = (async () => {
     for (const r of need) await run('UPDATE products SET image=? WHERE name=? AND image IS NULL', [withImg.find(p => p.name === r.name).image, r.name]);
   }
   if (!(await one('SELECT 1 AS x FROM bottles'))) await db.batch(require('../bottles.json').map(b => ({ sql: 'INSERT OR IGNORE INTO bottles(name,size,shape,descr,image,sort) VALUES(?,?,?,?,?,?)', args: [b.name, b.size, b.shape, b.descr, b.image || null, b.sort || 0] })), 'write');
+  if (!(await one('SELECT 1 AS x FROM musk'))) await db.batch(require('../musk.json').map(b => ({ sql: 'INSERT OR IGNORE INTO musk(name,kind,descr,sizes,image,sort) VALUES(?,?,?,?,?,?)', args: [b.name, b.kind, b.descr, JSON.stringify(b.sizes), b.image || null, b.sort || 0] })), 'write');
   await run('DELETE FROM attempts WHERE t<?', [Date.now() - 6e5]);
 })().catch(e => { ready = null; throw e; }));
 
@@ -131,6 +133,12 @@ on('POST', '/api/order', 0, async (req, res, b) => {
   const items = []; let sub = 0;
   for (const it of Array.isArray(b.items) ? b.items.slice(0, 50) : []) {
     const n = Math.min(Math.max(+it.q | 0, 1), 20), s = [10, 30, 50, 100].includes(+it.size) ? +it.size : 0;
+    if (it.musk) {
+      const m = await one('SELECT * FROM musk WHERE id=? AND active=1', [+it.musk]); let sz = {}; try { sz = JSON.parse((m && m.sizes) || '{}'); } catch (e) { /* ignore */ }
+      const g = String(+it.size | 0), pr = +sz[g];
+      if (!m || !(pr > 0)) return J(res, 400, { error: 'منتج مش متاح: ' + (m ? m.name : '') });
+      items.push({ name: m.name + ' — ' + g + ' جرام', size: 0, q: n, price: pr }); sub += pr * n; continue;
+    }
     if (it.mix) {
       const g = id => one("SELECT * FROM products WHERE id=? AND active=1 AND cat='perfume'", [+id]), A = await g(it.mix.a), B = await g(it.mix.b), r = [30, 50, 70].includes(+it.mix.r) ? +it.mix.r : 50;
       if (!A || !B || A.id === B.id || !s || !A['p' + s] || !B['p' + s]) return J(res, 400, { error: 'الميكس مش متاح' });
@@ -351,3 +359,26 @@ module.exports = async (req, res) => {
     J(res, 404, { error: 'not found' });
   } catch (e) { console.error(e); if (!res.headersSent) J(res, 500, { error: 'خطأ في السيرفر' }); }
 };
+
+// ---------- المسك والأزايز الصغيرة ----------
+const MG = [2, 3, 6, 8, 12], mskSizes = r => { try { return JSON.parse(r || '{}'); } catch (e) { return {}; } };
+on('GET', '/api/musk', 0, async (req, res) => J(res, 200, (await q('SELECT id,name,kind,descr,sizes,image IS NOT NULL AS img FROM musk WHERE active=1 ORDER BY sort,id')).map(r => ({ ...r, sizes: mskSizes(r.sizes) }))));
+on('GET', '/mimg/(\\d+)', 0, async (req, res, b, m) => {
+  const r = await one('SELECT image FROM musk WHERE id=?', [+m[1]]);
+  const x = r && r.image && /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(r.image);
+  if (!x) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': x[1], 'cache-control': 'public,max-age=600' }); res.end(Buffer.from(x[2], 'base64'));
+});
+on('GET', '/api/admin/musk', 1, async (req, res) => J(res, 200, (await q('SELECT id,name,kind,descr,sizes,sort,active,image IS NOT NULL AS img FROM musk ORDER BY sort,id')).map(r => ({ ...r, sizes: mskSizes(r.sizes) }))));
+on('POST', '/api/admin/musk', 1, async (req, res, b) => {
+  const name = String(b.name || '').trim().slice(0, 80); if (!name) return J(res, 400, { error: 'اكتب اسم المنتج' });
+  const sizes = {}; for (const g of MG) { const v = b.sizes && b.sizes[g]; if (v !== '' && v != null && +v >= 0) sizes[g] = +v | 0; }
+  const f = [name, b.kind === 'ornate' ? 'ornate' : 'roll', String(b.descr || '').trim().slice(0, 400), JSON.stringify(sizes), +b.sort | 0, b.active ? 1 : 0];
+  const img = typeof b.image === 'string' && b.image.length < 7e5 && /^data:image\/(jpeg|png|webp);base64,/.test(b.image) ? b.image : null;
+  try {
+    if (b.id) { await run('UPDATE musk SET name=?,kind=?,descr=?,sizes=?,sort=?,active=? WHERE id=?', [...f, +b.id]); if (img) await run('UPDATE musk SET image=? WHERE id=?', [img, +b.id]); }
+    else await run('INSERT INTO musk(name,kind,descr,sizes,sort,active,image) VALUES(?,?,?,?,?,?,?)', [...f, img]);
+  } catch (e) { return J(res, 409, { error: 'فيه منتج بنفس الاسم' }); }
+  J(res, 200, { ok: 1 });
+});
+on('POST', '/api/admin/musk-del', 1, async (req, res, b) => { await run('DELETE FROM musk WHERE id=?', [+b.id]); J(res, 200, { ok: 1 }); });

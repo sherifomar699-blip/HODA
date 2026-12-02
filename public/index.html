@@ -7,7 +7,7 @@
 <div id="sp"></div>
 <div id="splash"><div class="sp"><img id="spl" src="logo.png" alt="MA Professional Perfume" onerror="this.style.display='none';document.getElementById('splt').style.display='block'"><b id="splt">MA</b></div><p>أهلًا بيك في MA Professional Perfume</p><i class="bar2"></i><span id="pc">0%</span></div><div id="toast"></div>
 <header><div class="wrap bar"><a href="#home" class="logo"><img src="logo-mark.png" alt="" onerror="this.remove()"><span class="bn"><b>MA</b><small>Professional Perfume</small></span></a>
-<nav class="m"><a href="#home">الرئيسية</a><a href="#perfumes">العطور</a><a href="#bottles">الزجاجات</a><a href="#policy">الاستبدال والاسترجاع</a><a href="#contact">تواصل معنا</a></nav>
+<nav class="m"><a href="#home">الرئيسية</a><a href="#perfumes">العطور</a><a href="#musk">المسك</a><a href="#bottles">الزجاجات</a><a href="#policy">الاستبدال والاسترجاع</a><a href="#contact">تواصل معنا</a></nav>
 <div class="row"><button id="bt">تتبع طلبك</button><button id="ba">تسجيل الدخول</button></div></div></header>
 <section class="hero" id="home"><canvas id="fx"></canvas><i class="orb o1"></i><i class="orb o2"></i><div class="wrap hg"><div class="ht"><span class="chip">عطور بأحجام تناسبك</span><h1><span class="w" style="--i:0">ليس</span> <span class="w" style="--i:1">مجرد</span> <span class="w" style="--i:2">بيرفيوم،</span> <span class="w" style="--i:3">فهو</span> <span class="w" style="--i:4">صُنع</span> <span class="w" style="--i:5">خصيصًا</span> <em class="w" style="--i:6">لأجلك</em></h1><p>اختار من عطور الديزاينر والنيش بأحجام 10 و30 و50 و100 مل، أو ركّب ميكسك بنفسك.</p><div class="row"><a class="btn gold" href="#perfumes">تصفّح العطور</a><button id="bm2">ركّب ميكسك</button></div>
 <div class="stats"><div><b id="n1">0</b><span>عطر</span></div><div><b>4</b><span>أحجام</span></div><div><b>3</b><span>طرق دفع</span></div></div></div>
@@ -19,9 +19,13 @@
 <main class="wrap">
 <section id="perfumes" class="s"><h2 class="rv">مجموعة العطور</h2><p class="mut">اختار الحجم وأضف للسلة.</p>
 <div class="cta rv"><div><h3>ركّب ميكسك بنفسك</h3><p class="mut">اختار عطرين ونسبة وحجم، وشوف السعر قبل ما تضيف الميكس للسلة.</p></div><button class="gold" id="bm">ابدأ تركيب الميكس</button></div>
+<div class="srch rv"><span class="si" aria-hidden="true">🔍</span><input id="q" type="search" placeholder="ابحث عن عطر بالاسم... (مثال: سوفاج)" autocomplete="off" enterkeyhint="search" aria-label="بحث عن عطر"><button type="button" id="qx" hidden aria-label="مسح البحث">✕</button></div>
+<p class="mut" id="qn" hidden></p>
 <div class="tabs" id="fs"><button data-s="all" class="on">الكل</button><button data-s="designer">ديزاينر</button><button data-s="niche">نيش</button></div>
 <div class="tabs" id="fg"><button data-g="all" class="on">الكل</button><button data-g="m">رجالي</button><button data-g="f">حريمي</button><button data-g="u">يونيسكس</button></div>
 <div class="grid" id="g-perfume"></div></section>
+<section id="musk" class="s"><h2 class="rv">المسك والزيوت العطرية</h2><p class="mut">زيوت عطرية مركّزة في بلي صغير أو إزازة مزخرفة. اختار الحجم بالجرام وأضف للسلة.</p>
+<div class="grid" id="g-musk"></div></section>
 <section id="bottles" class="s"><h2 class="rv">الزجاجات المتاحة</h2><p class="mut">كل حجم من أحجام العطور ليه زجاجته المناسبة. اتعرّف على الأشكال قبل ما تطلب.</p>
 <div class="vb rv"><img src="bottles/all.jpg" alt="زجاجات MA Professional Perfume" loading="lazy"><div class="vc">كل مقاس وليه زجاجته</div></div>
 <div class="grid" id="g-bottle"></div></section>
@@ -55,7 +59,9 @@
 <script>
 const $=i=>document.getElementById(i),L={m:'رجالي',f:'حريمي',u:'يونيسكس'},ST={new:'جديد',confirmed:'اتأكد',shipped:'خرج للتوصيل',delivered:'اتسلّم',cancelled:'ملغي'};
 const GOV='القاهرة,الجيزة,الإسكندرية,القليوبية,الشرقية,الدقهلية,الغربية,المنوفية,البحيرة,كفر الشيخ,دمياط,بورسعيد,الإسماعيلية,السويس,شمال سيناء,جنوب سيناء,الفيوم,بني سويف,المنيا,أسيوط,سوهاج,قنا,الأقصر,أسوان,البحر الأحمر,الوادي الجديد,مطروح'.split(',');
-let P=[],cfg={},me=null,cart=[],sec='all',gen='all',last='';
+let P=[],cfg={},me=null,cart=[],sec='all',gen='all',last='',q='';
+const norm=t=>(t||'').toString().toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const hit=(name,qq)=>{const n=norm(name),w=norm(qq).split(' ').filter(Boolean);return w.every(x=>n.includes(x))||n.replace(/ /g,'').includes(w.join(''))};
 const api=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'حصلت مشكلة');return j}).catch(e=>{throw e instanceof TypeError?new Error('مش قادر أوصل للسيرفر. الدخول والطلبات بيشتغلوا بعد نشر الموقع.'):e});
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
@@ -85,6 +91,19 @@ async function bottles(){let B=[];try{B=await api('/api/bottles')}catch(e){}
   bd.append(el('h3','',b.name),el('span','mut',b.shape||''),el('p','mut',b.descr||''));
   const a=el('a','btn','شوف عطور الحجم ده');a.href='#perfumes';bd.appendChild(a);
   c.style.setProperty('--d',(i%4)*70+'ms');c.append(ph,bd);g.appendChild(c)});rv()}
+async function musk(){let M=[];try{M=await api('/api/musk')}catch(e){}
+ const g=$('g-musk');g.innerHTML='';if(!M.length){$('musk').hidden=true;return}
+ M.forEach((m,i)=>{const c=el('div','card rv'),ph=el('div','ph','🫙'),bd=el('div','bd'),sz=el('div','sz'),pr=el('b'),add=el('button','gold','أضف للسلة');
+  if(m.img){ph.textContent='';ph.style.backgroundImage='url(/mimg/'+m.id+')'}
+  const gs=Object.keys(m.sizes).map(Number).sort((a,b)=>a-b);let si=gs.find(x=>m.sizes[x]>0)||gs[0];
+  const upd=()=>{const v=m.sizes[si];pr.textContent=v>0?v+' ج.م':'السعر قريبًا';add.disabled=!(v>0)};
+  gs.forEach(x=>{const b=el('button',x==si?'on':'',x+' جرام');b.onclick=()=>{si=x;sz.querySelectorAll('button').forEach(y=>y.className='');b.className='on';upd()};sz.appendChild(b)});
+  add.onclick=()=>addCart({key:'m'+m.id+'-'+si,musk:m.id,g:si,name:m.name+' — '+si+' جرام',size:0,price:m.sizes[si]});
+  bd.append(el('h3','',m.name),el('span','mut',m.kind=='ornate'?'إزازة مزخرفة':'بلي رول أون'));
+  if(m.descr)bd.append(el('p','mut',m.descr));
+  bd.append(sz,pr,add);
+  if(cfg.wa){const a=el('a','mut','اسأل عن المنتج على واتساب');a.href=wa('عايز أسأل عن: '+m.name);a.target='_blank';a.rel='noopener';bd.appendChild(a)}
+  upd();c.style.setProperty('--d',(i%4)*70+'ms');c.append(ph,bd);g.appendChild(c)});rv()}
 const wa=t=>cfg.wa?'https://wa.me/'+cfg.wa+(t?'?text='+encodeURIComponent(t):''):'';
 const nm=i=>i.name+(i.size?' ('+i.size+' مل)':'');
 const cf=$('cf');GOV.forEach(g=>cf.gov.add(new Option(g,g)));
@@ -97,9 +116,13 @@ function card(p){const per=p.cat=='perfume',c=el('div','card'),iu=p.img?'/img/'+
  if(cfg.wa){const a=el('a','mut','اسأل عن المنتج على واتساب');a.href=wa('عايز أسأل عن: '+p.name);a.target='_blank';a.rel='noopener';bd.appendChild(a)}
  upd();c.append(ph,bd);return c}
 function grid(){['perfume'].forEach(k=>{const g=$('g-'+k);g.innerHTML='';
- const l=P.filter(p=>p.cat==k&&(k!='perfume'||((sec=='all'||p.section==sec)&&(gen=='all'||p.gender==gen))));
- l.forEach((p,i)=>{const c=card(p);c.classList.add('rv');c.style.setProperty('--d',(i%4)*70+'ms');g.appendChild(c)});rv();if(!l.length)g.appendChild(el('p','mut','قريبًا.'))})}
+ const l=P.filter(p=>p.cat==k&&(k!='perfume'||((sec=='all'||p.section==sec)&&(gen=='all'||p.gender==gen))&&(!q||hit(p.name,q))));
+ l.forEach((p,i)=>{const c=card(p);c.classList.add('rv');c.style.setProperty('--d',(i%4)*70+'ms');g.appendChild(c)});rv();if(!l.length){if(q){const p=el('p','mut','مفيش عطر بالاسم ده'+(sec!='all'||gen!='all'?' في الفلاتر المختارة':'')+'. ');if(cfg.wa){const a=el('a','','اسألنا عليه على واتساب');a.href=wa('عايز أسأل عن عطر: '+q);a.target='_blank';a.rel='noopener';p.appendChild(a)}g.appendChild(p)}else g.appendChild(el('p','mut','قريبًا.'))}
+ const n=$('qn');if(q){n.hidden=false;n.textContent=l.length?'لقينا '+l.length+' عطر':''}else n.hidden=true;$('qx').hidden=!q})}
 document.querySelectorAll('#fs button,#fg button').forEach(b=>b.onclick=()=>{const k=b.dataset.s?'s':'g';b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className='on';k=='s'?sec=b.dataset.s:gen=b.dataset.g;grid()});
+(()=>{const i=$('q');let t;i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{q=i.value.trim();grid()},120)});
+ i.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();i.blur();const g=$('g-perfume');g.scrollIntoView({behavior:'smooth',block:'start'})}});
+ $('qx').onclick=()=>{i.value='';q='';grid();i.focus()}})();
 function addCart(it){const f=cart.find(i=>i.key==it.key);f?f.q++:cart.push({...it,q:1});toast('اتضافت للسلة ✔');draw();$('cc').parentNode.animate([{transform:'scale(1.15)'},{transform:'scale(1)'}],200)}
 const total=()=>cart.reduce((a,i)=>a+i.price*i.q,0);
 function payNote(){const v=cf.pay.value;$('pn').textContent=v=='cod'?'هتدفع للمندوب لما الأوردر يوصلك.':v=='wallet'?(cfg.wallet?'حوّل المبلغ على المحفظة رقم '+cfg.wallet+' وابعتلنا صورة التحويل على واتساب.':'هنبعتلك رقم المحفظة على واتساب بعد تأكيد الطلب.'):(cfg.insta?'حوّل المبلغ على إنستا باي: '+cfg.insta+' وابعتلنا صورة التحويل على واتساب.':'هنبعتلك حساب إنستا باي على واتساب بعد تأكيد الطلب.')}
@@ -110,7 +133,7 @@ function draw(){$('cc').textContent=cart.reduce((a,i)=>a+i.q,0);const l=$('cl');
 async function refresh(){try{const j=await api('/api/me');me=j.user;if(me)me.orders=j.orders}catch(e){me=null}$('ba').textContent=me?'حسابي':'تسجيل الدخول'}
 $('bc').onclick=()=>{draw();$('cd').hidden=true;$('cl').hidden=false;$('ct').hidden=false;$('bn').hidden=!me||me.role=='admin';if(me&&me.role!='admin'){$('pm').textContent='(متاح '+me.points+')';cf.name.value=cf.name.value||me.name;cf.phone.value=cf.phone.value||me.phone}payNote();$('msg').textContent='';dc.showModal()};
 cf.onsubmit=async e=>{e.preventDefault();$('msg').textContent='...';
- try{const j=await api('/api/order',{items:cart.map(i=>i.mix?{mix:i.mix,size:i.size,q:i.q}:{id:i.id,size:i.size,q:i.q}),name:cf.name.value,phone:cf.phone.value,wa:cf.wa.value,gov:cf.gov.value,addr:cf.addr.value,notes:cf.notes.value,pay:cf.pay.value,points:+cf.points.value||0,code:cf.code.value});
+ try{const j=await api('/api/order',{items:cart.map(i=>i.mix?{mix:i.mix,size:i.size,q:i.q}:i.musk?{musk:i.musk,size:i.g,q:i.q}:{id:i.id,size:i.size,q:i.q}),name:cf.name.value,phone:cf.phone.value,wa:cf.wa.value,gov:cf.gov.value,addr:cf.addr.value,notes:cf.notes.value,pay:cf.pay.value,points:+cf.points.value||0,code:cf.code.value});
   const lines=cart.map(i=>'- '+nm(i)+' × '+i.q);last=j.code;
   cart=[];draw();cf.hidden=true;$('cl').hidden=true;$('ct').hidden=true;$('cd').hidden=false;$('cn').textContent=j.code;$('co').textContent='الإجمالي بعد الخصم: '+j.total+' ج.م (غير شامل الشحن). هنتواصل معاك لتأكيد الطلب.';
   const w=wa('طلب جديد رقم '+j.code+'\n'+lines.join('\n')+'\nالإجمالي: '+j.total+' ج.م');if(w){$('cwa').href=w;$('cwa').hidden=false}refresh()}
@@ -149,7 +172,7 @@ $('mg').onclick=()=>{const pr=mixPrice();if(!pr)return;const a=P.find(p=>p.id==$
  if(cfg.phone){$('cph').href='tel:'+cfg.phone;$('cpn').textContent=cfg.phone}if(cfg.wallet)$('pwn').textContent=cfg.wallet;if(cfg.insta)$('pin').textContent=cfg.insta;
  await refresh();
  try{P=await api('/api/products')}catch(e){preview()}
- grid();draw();after();bottles();
+ grid();draw();after();musk();bottles();
  if(location.hash=='#admin'){acct();da.showModal();const q=[...document.querySelectorAll('#ab .tabs button')].find(x=>x.textContent=='أدمن');if(q)q.click()}})();
 function preview(){
  P=[["لاكوست وايت","d","m",65,null,265,450],["باد بوي","d","m",65,null,265,450],["سوفاج","d","m",65,null,265,450],["مزمرايز","d","m",65,null,265,450],["دركار","d","m",65,null,265,450],["مربت مان","d","m",65,null,265,450],["أسترنجر ويز يو أنتنسلي","d","m",65,null,265,450],["ألتر مال","d","m",65,null,265,450],["ألترا مرين","d","m",65,null,265,450],["نيو أكوا","d","m",65,null,265,450],["أكوا دي جي","d","m",65,null,265,450],["سلفر سنت","d","m",65,null,265,450],["وان مان شو","d","m",65,null,265,450],["وان مليون أليكسير","d","m",65,null,265,450],["وان مليون","d","m",65,null,265,450],["شروتي","d","m",65,null,265,450],["شروتي أيماج","d","m",65,null,265,450],["مون بلو كليان","d","m",65,null,265,450],["مون بلو","d","m",65,null,265,450],["جوتشي بلاك","d","m",65,null,265,450],["باي جفنجي","d","m",65,null,265,450],["هوت واتر","d","m",65,null,265,450],["جاجور جرين","d","m",65,null,265,450],["جان بول لوتيه","d","m",65,null,265,450],["مرسيدس كلوب","d","m",65,null,265,450],["تومي هيل فيجر","d","m",65,null,265,450],["برتني","d","m",65,null,265,450],["خمره","d","u",65,null,265,450],["خمره واحه","d","u",65,null,265,450],["كول واتر بلو","d","u",65,null,265,450],["ربرتو كفلي","d","u",65,null,265,450],["منسيرا","d","u",65,null,265,450],["لابول جان بول","d","f",65,null,265,450],["جود جيرل","d","f",65,null,265,450],["مون أسبركل","d","f",65,null,265,450],["هوت أسكندل","d","f",65,null,265,450],["برتني","d","f",65,null,265,450],["سي رد","d","f",65,null,265,450],["سي أرماني","d","f",65,null,265,450],["بنك فانليه","d","f",65,null,265,450],["فنليا كاندي","d","f",65,null,265,450],["كيالي مرشملو","d","f",65,null,265,450],["بيور سيدكشن","d","f",65,null,265,450],["بلاك أفغانو","n","u",120,300,550,1000],["ألكسندريا 2","n","u",null,null,null,null],["نكسوس","n","u",85,250,450,850],["هيرود","n","u",90,240,420,750],["أمواج بربس 50","n","u",120,300,550,1000],["الهيثم","n","u",80,200,300,550],["دهن العود الابيض","n","u",null,null,null,null],["عود بوكيه","n","u",65,170,270,500],["أسترنجر ويز يو بور فلي","n","m",80,200,350,600],["بلغاري تيجر","n","m",75,250,450,850],["كريد أفنتوس","n","m",100,250,450,850]].map((x,i)=>({id:i+1,name:x[0],cat:'perfume',section:x[1]=='d'?'designer':'niche',gender:x[2],p10:x[3],p30:x[4],p50:x[5],p100:x[6]}));const im={'سوفاج':'sauvage','لاكوست وايت':'lacoste','مزمرايز':'mesmerize','باد بوي':'badboy'};P.forEach(p=>{if(im[p.name])p.imgUrl='products/'+im[p.name]+'.jpg'})}
